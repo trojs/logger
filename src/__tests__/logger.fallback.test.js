@@ -6,6 +6,7 @@ import makeLogger from '../logger.js'
 
 const exampleMessage = 'Example'
 const getterMessage = 'getter failed'
+const unreadable = 'Unable to read this value of the error'
 const throwingGetter = {
   enumerable: true,
   get () {
@@ -52,22 +53,31 @@ test('Test logging errors that are hard to log', async (t) => {
     assert.strictEqual(lines[0].loggingError, getterMessage)
   })
 
-  await t.test('It should log the error if the message or stack can not be read', () => {
-    ['message', 'stack'].forEach((key) => {
-      const { logger, lines } = makeTestLogger()
+  await t.test('It should log the error if the message can not be read', () => {
+    const { logger, lines } = makeTestLogger()
 
-      logger.warn(Object.defineProperty(new Error(exampleMessage), key, throwingGetter))
+    logger.warn(Object.defineProperty(new Error(exampleMessage), 'message', throwingGetter))
 
-      assert.strictEqual(lines.length, 1)
-      assert.strictEqual(lines[0].level, 'warn')
-      assert.strictEqual(lines[0][key], `Unable to read the ${key} of the error`)
-      assert.strictEqual(lines[0].loggingError, getterMessage)
-    })
+    assert.strictEqual(lines.length, 1)
+    assert.strictEqual(lines[0].level, 'warn')
+    assert.strictEqual(lines[0].message, unreadable)
+    assert.strictEqual(lines[0].loggingError, getterMessage)
+  })
+
+  await t.test('It should log the error if the stack can not be read', () => {
+    const { logger, lines } = makeTestLogger()
+
+    logger.warn(Object.defineProperty(new Error(exampleMessage), 'stack', throwingGetter))
+
+    assert.strictEqual(lines.length, 1)
+    assert.strictEqual(lines[0].message, exampleMessage)
+    assert.strictEqual(lines[0].stack, unreadable)
+    assert.strictEqual(lines[0].loggingError, getterMessage)
   })
 
   await t.test('It should use the console if the logger itself fails', (context) => {
     const { logger } = makeTestLogger()
-    const consoleError = context.mock.method(console, 'error', () => {})
+    const consoleError = context.mock.method(console, 'error', () => undefined)
     context.mock.method(logger, 'log', () => {
       throw new Error('logger failed')
     })

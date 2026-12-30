@@ -39,16 +39,15 @@ const getErrorMessage = (error) => {
 }
 
 /**
- * Read a property of an error, reading it can fail if it's a getter
- * @param {Error} error
- * @param {string} key
+ * Read a value of an error, reading it can fail if it's a getter
+ * @param {() => string} read
  * @returns {string}
  */
-const readSafe = (error, key) => {
+const readSafe = (read) => {
   try {
-    return String(error[key])
+    return String(read())
   } catch {
-    return `Unable to read the ${key} of the error`
+    return 'Unable to read this value of the error'
   }
 }
 
@@ -74,9 +73,9 @@ const logError = ({ logger, level, error, rest }) => {
   } catch (loggingError) {
     const safeInfo = {
       level,
-      message: readSafe(error, 'message'),
-      stack: readSafe(error, 'stack'),
-      loggingError: readSafe(loggingError, 'message')
+      message: readSafe(() => error.message),
+      stack: readSafe(() => error.stack),
+      loggingError: readSafe(() => loggingError.message)
     }
     try {
       return logger.log(safeInfo)
@@ -116,11 +115,12 @@ export default ({ loggers = defaultLoggers, level = 'info', meta = {}, exitOnErr
 
   const wrapLevel = (lvl) => {
     const orig = logger[lvl].bind(logger)
-    logger[lvl] = (first, ...rest) => (
+    const wrapped = (first, ...rest) => (
       first instanceof Error
         ? logError({ logger, level: lvl, error: first, rest })
         : orig(first, ...rest)
     )
+    Object.assign(logger, { [lvl]: wrapped })
   }
 
   ;['fatal', 'error', 'warn', 'info', 'debug', 'trace'].forEach((lvl) => {
