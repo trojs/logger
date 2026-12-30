@@ -37,7 +37,7 @@ test('Test the sentry logger', async (t) => {
       logger: {
         level: 'info',
         location:
-                    'https://12345678@234567151173.ingest.sentry.io/1234567'
+          'https://12345678@234567151173.ingest.sentry.io/1234567'
       }
     })
     assert.strictEqual(logger.name, undefined)
@@ -60,5 +60,29 @@ test('Test the sentry logger', async (t) => {
       verbose: 'debug',
       warn: 'warning'
     })
+  })
+
+  await t.test('It should not collect personal data by default', () => {
+    const { sentry } = makeSentryLogger({ winston })
+    const { attachStacktrace, dataCollection } = sentry.getClient().getOptions()
+
+    assert.strictEqual(attachStacktrace, false)
+    assert.strictEqual(dataCollection.userInfo, false)
+    assert.strictEqual(dataCollection.databaseQueryData, false)
+    assert.deepEqual(dataCollection.httpBodies, [])
+  })
+
+  await t.test('It should use the given data collection settings', () => {
+    const { sentry } = makeSentryLogger({
+      winston,
+      logger: {
+        attachStacktrace: true,
+        dataCollection: { userInfo: true }
+      }
+    })
+    const { attachStacktrace, dataCollection } = sentry.getClient().getOptions()
+
+    assert.strictEqual(attachStacktrace, true)
+    assert.deepEqual(dataCollection, { userInfo: true })
   })
 })

@@ -97,6 +97,8 @@ All loggers are implemented as Winston transports. More info: <https://www.npmjs
 * debug (default: false, sentry.debug)
 * sampleRate (default: 1, sentry.sampleRate)
 * tracesSampleRate (default: 1, sentry.tracesSampleRate)
+* attachStacktrace (default: false, sentry.attachStacktrace)
+* dataCollection (default: no user info, request bodies or query data, sentry.dataCollection)
 * level (default: info)
 
 ### DSN
@@ -249,3 +251,9 @@ This configuration will:
 * Log only errors to `error.log`
 * Log all messages to `combined.log`
 * Send only errors to Sentry
+
+## Upgrading to 3.0
+
+* Node.js `>=20.19.0 <22`, `>=22.12.0 <23` or `>=23.2.0` is required.
+* `@sentry/node` is updated to version 11. If you use the Sentry SDK directly in your app, read the [Sentry migration guide](https://github.com/getsentry/sentry-javascript/blob/develop/MIGRATION.md).
+* `sendDefaultPii` no longer exists in Sentry, use `dataCollection`. This package keeps the privacy friendly defaults of Sentry 10.

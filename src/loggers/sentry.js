@@ -9,7 +9,9 @@ export default ({ logger }) => {
       release: logger?.release || 'unknown',
       debug: logger?.debug || false,
       sampleRate: logger?.sampleRate || 1,
-      tracesSampleRate: logger?.tracesSampleRate || 1
+      tracesSampleRate: logger?.tracesSampleRate || 1,
+      attachStacktrace: logger?.attachStacktrace,
+      dataCollection: logger?.dataCollection
     },
     level: logger?.level || 'info',
     handleExceptions: true,
