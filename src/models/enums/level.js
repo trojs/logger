@@ -1,7 +1,5 @@
 import { Enum } from '@trojs/enum'
 
-/* eslint-disable sonarjs/public-static-readonly */
-
 /**
  * @typedef LevelType
  * @property {string} info "info"

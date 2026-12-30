@@ -37,7 +37,7 @@ test('Test the sentry logger', async (t) => {
       logger: {
         level: 'info',
         location:
-                    'https://12345678@234567151173.ingest.sentry.io/1234567'
+          'https://12345678@234567151173.ingest.sentry.io/1234567'
       }
     })
     assert.strictEqual(logger.name, undefined)
