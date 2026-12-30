@@ -27,6 +27,29 @@ const DEFAULT_LEVELS_MAP = {
   error: SentrySeverity.Error
 }
 
+const PERSONAL_DATA_KEYS = ['forwarded', '-ip', 'remote-', 'via', '-user']
+
+/**
+ * Privacy friendly defaults. Without these, Sentry also collects request
+ * bodies, user info and database query data.
+ * @type {Sentry.NodeOptions['dataCollection']}
+ */
+const DEFAULT_DATA_COLLECTION = {
+  userInfo: false,
+  cookies: { deny: PERSONAL_DATA_KEYS },
+  httpHeaders: {
+    request: { deny: PERSONAL_DATA_KEYS },
+    response: { deny: PERSONAL_DATA_KEYS }
+  },
+  httpBodies: [],
+  urlQueryParams: { deny: PERSONAL_DATA_KEYS },
+  genAI: { inputs: false, outputs: false },
+  databaseQueryData: false,
+  queues: false,
+  graphQL: { document: true, variables: false },
+  frameContextLines: 7
+}
+
 /**
  * @typedef {object} SentryTransportOptions
  * @property {Sentry.NodeOptions} [sentry] - Sentry configuration options.
@@ -176,7 +199,7 @@ export class SentryTransport extends TransportStream {
    * @param {Sentry.NodeOptions} options - Sentry options.
    * @returns {Sentry.NodeOptions}
    */
-  static withDefaults (options) {
+  static withDefaults (options = {}) {
     return {
       ...options,
       dsn: (options && options.dsn) || process.env.SENTRY_DSN || '',
@@ -189,7 +212,9 @@ export class SentryTransport extends TransportStream {
         || 'production',
       debug: (options && options.debug) || !!process.env.SENTRY_DEBUG || false,
       sampleRate: (options && options.sampleRate) || 1.0,
-      maxBreadcrumbs: (options && options.maxBreadcrumbs) || 100
+      maxBreadcrumbs: (options && options.maxBreadcrumbs) || 100,
+      attachStacktrace: options.attachStacktrace ?? false,
+      dataCollection: options.dataCollection ?? DEFAULT_DATA_COLLECTION
     }
   }
 
