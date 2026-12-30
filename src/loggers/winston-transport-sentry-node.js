@@ -51,6 +51,27 @@ const DEFAULT_DATA_COLLECTION = {
 }
 
 /**
+ * Get the defaults that can be set with environment variables.
+ * @returns {{ dsn: string, environment: string, debug: boolean }}
+ */
+const getEnvironmentDefaults = () => ({
+  dsn: process.env.SENTRY_DSN || '',
+  environment:
+    process.env.SENTRY_ENVIRONMENT || process.env.NODE_ENV || 'production',
+  debug: !!process.env.SENTRY_DEBUG
+})
+
+/**
+ * Get the settings for the data that is sent to Sentry.
+ * @param {Sentry.NodeOptions} settings
+ * @returns {Pick<Sentry.NodeOptions, 'attachStacktrace' | 'dataCollection'>}
+ */
+const getPrivacySettings = ({ attachStacktrace, dataCollection }) => ({
+  attachStacktrace: attachStacktrace ?? false,
+  dataCollection: dataCollection ?? DEFAULT_DATA_COLLECTION
+})
+
+/**
  * @typedef {object} SentryTransportOptions
  * @property {Sentry.NodeOptions} [sentry] - Sentry configuration options.
  * @property {{[key: string]: string}} [levelsMap] - Custom levels map.
@@ -199,22 +220,19 @@ export class SentryTransport extends TransportStream {
    * @param {Sentry.NodeOptions} options - Sentry options.
    * @returns {Sentry.NodeOptions}
    */
-  static withDefaults (options = {}) {
+  static withDefaults (options) {
+    const settings = { ...options }
+    const defaults = getEnvironmentDefaults()
+
     return {
-      ...options,
-      dsn: (options && options.dsn) || process.env.SENTRY_DSN || '',
-      serverName:
-        (options && options.serverName) || 'winston-transport-sentry-node',
-      environment:
-        (options && options.environment)
-        || process.env.SENTRY_ENVIRONMENT
-        || process.env.NODE_ENV
-        || 'production',
-      debug: (options && options.debug) || !!process.env.SENTRY_DEBUG || false,
-      sampleRate: (options && options.sampleRate) || 1.0,
-      maxBreadcrumbs: (options && options.maxBreadcrumbs) || 100,
-      attachStacktrace: options.attachStacktrace ?? false,
-      dataCollection: options.dataCollection ?? DEFAULT_DATA_COLLECTION
+      ...settings,
+      ...getPrivacySettings(settings),
+      dsn: settings.dsn || defaults.dsn,
+      serverName: settings.serverName || 'winston-transport-sentry-node',
+      environment: settings.environment || defaults.environment,
+      debug: settings.debug || defaults.debug,
+      sampleRate: settings.sampleRate || 1.0,
+      maxBreadcrumbs: settings.maxBreadcrumbs || 100
     }
   }
 
